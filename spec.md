@@ -177,13 +177,19 @@ AI'ın yazdığı kod değişebilir; bu sözleşme değişmez. Cypress testleri 
 
 | Soru | Cevap |
 |---|---|
-| Model neyi tahmin ediyor? (hedef) | YER TUTUCU |
-| Bir satır neye karşılık geliyor? | YER TUTUCU |
-| Girdiler (ad, birim, sıra) | YER TUTUCU |
-| Model türü (lojistik regresyon, küçük karar ağacı) | YER TUTUCU |
-| Modelin kararı oyunda neyi değiştiriyor? | YER TUTUCU |
+| Model neyi tahmin ediyor? (hedef) | Oyuncunun bu kararda riskli seçeneği (B) seçme olasılığı: `riskli_secim` |
+| Bir satır neye karşılık geliyor? | Bir oturumdaki bir karar |
+| Girdiler (sıra bu; birimler `data/SOZLUK.md`) | `sahne_no`, `seviye`, `hedef_eslesiyor`, `onceki_karar_suresi_sn`, `onceki_riskli_sayisi`, `onceki_tutor_sayisi` |
+| Model türü | Lojistik regresyon |
+| Modelin kararı oyunda neyi değiştiriyor? | Olasılık karar eşiğini geçerse tutor kendiliğinden açılıp soru sorar ve süre baskısı kalkar |
 
-Ödev sunumundaki ipucu örneği yalnızca taban; hedef ekibin kararıdır. Koşul: tabular veri, küçük model, sklearn → ONNX.
+Kurallar:
+
+- Model karar ekranı açılırken çalışır, bu yüzden girdilerin hepsi karardan önce bilinen değerlerdir. Bu kararın süresi girdi değildir; sonucu önceden söyler (sızıntı).
+- `sure_doldu = 1` satırları eğitime girmez: B'yi oyuncu seçmedi, oyun uyguladı.
+- Eğitim ve test ayrımı oturum bazındadır; bir oturumun satırları iki tarafa bölünmez.
+- Model yüklenemezse oyun v1 davranışıyla sürer, oyuncu hata görmez.
+- Tutor modelin olasılığını oyuncuya bir yönlendirme olarak aktarmaz; doğru seçeneği yine söylemez.
 
 ## 11. Metrik ve eşikler
 
@@ -201,20 +207,20 @@ Sabit değerler (ödevden):
 
 ## 12. Kabul örnekleri (Given / When / Then)
 
-**K7: YER TUTUCU**
-- *Given* YER TUTUCU
-- *When* YER TUTUCU
-- *Then* YER TUTUCU
+**K7: Yüksek riskte tutor kendiliğinden açılır**
+- *Given* karar ekranı açılırken modelin olasılığı karar eşiğinde ya da üstünde
+- *When* ekran açılır
+- *Then* `[data-cy=tutor-sheet]` kendiliğinden görünür ve bir soru gösterir; hangi seçeneğin doğru olduğunu söylemez.
 
-**K8: YER TUTUCU**
-- *Given* YER TUTUCU
-- *When* YER TUTUCU
-- *Then* YER TUTUCU
+**K8: Düşük riskte oyun değişmez**
+- *Given* modelin olasılığı karar eşiğinin altında
+- *When* karar ekranı açılır
+- *Then* tutor kendiliğinden açılmaz ve ekran v1 ile aynıdır; `[data-cy=p]` olasılığı gösterir.
 
-**K9: YER TUTUCU**
-- *Given* YER TUTUCU
-- *When* YER TUTUCU
-- *Then* YER TUTUCU
+**K9: Yüksek riskte süre baskısı kalkar**
+- *Given* profil `Deneyimliyim` ve modelin olasılığı karar eşiğinde ya da üstünde
+- *When* karar ekranı 60 saniyeden uzun açık kalır
+- *Then* `[data-cy=timer]` görünmez ve B kendiliğinden uygulanmaz.
 
 ## 13. Kapsam dışı (v2)
 
@@ -235,7 +241,9 @@ Model URL'si dalı değil commit'i gösterir: `https://huggingface.co/<repo>/res
 
 - Ad, e-posta, cihaz kimliği yok. Oturum kimliği rastgele.
 - Her satırda `kaynak`: `gercek` ya da `sentetik`.
-- Oyuncu satırları nereye yazılıyor? YER TUTUCU. §4 "oyuncu verisini sunucuya kaydetme"yi kapsam dışı sayıyor; v2'nin veri toplama yolu bununla uyumlu olmalı ya da bu madde gerekçesiyle güncellenmeli.
+- Toplama yalnızca `?veri=1` adresinde açıktır. Satırlar sekmenin belleğinde durur, sunucuya gitmez; oyuncu "CSV indir" düğmesine basınca iner. Bu yüzden §4'teki "oyuncu verisini sunucuya kaydetme" kuralı geçerlidir.
+- Oyuncuya oynamadan önce ne kaydedildiği söylenir ve izni alınır.
+- Veri, model oyuna bağlanmadan önce toplanır; model açıkken oynanan oturumlar eğitime girmez, çünkü modelin kararı oyuncunun davranışını değiştirir.
 
 ## 16. İzleme
 

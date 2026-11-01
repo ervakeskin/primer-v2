@@ -3,7 +3,7 @@
 > YZM301 · Ödev 7 · Hikâyene küçük bir model ekle: eğit, yayınla, her yerde aynı sonucu kanıtla.
 > Teslim: 6 Kasım 2026, 23:59 · Form: https://forms.gle/pr9QVEfLJuaFiXw39
 
-**Durum:** Ödev 6 uygulaması ve E2E testleri taşındı (regresyon 22/22). Model eğitilmedi, veri toplanmadı, hiçbir şey yayınlanmadı. Kalan işleri görmek için:
+**Durum:** Ödev 6 uygulaması ve E2E testleri taşındı, veri kaydı eklendi (`?veri=1`; toplam 27 test). Model hedefi: riskli seçim. Model eğitilmedi, gerçek veri toplanmadı, hiçbir şey yayınlanmadı. Kalan işleri görmek için:
 
 ```bash
 git grep -n "YER TUTUCU"

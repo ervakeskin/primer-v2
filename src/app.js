@@ -3,14 +3,22 @@
 (function () {
   const S = window.STORY;
   const T = window.TUTOR;
+  const V = window.VERI;
   const app = document.getElementById('app');
   const KEY_STORE = 'primer.geminiKey';
+  const VERI_MODU = new URLSearchParams(location.search).get('veri') === '1';
 
   let state;
   let timerId = null;
+  // Tamamlanan oturumların satırları. Yalnızca bellekte; sayfa yenilenirse gider (spec.md §4).
+  const toplanan = [];
+  let oturum = null;
+  let kararBasladi = 0;
+  let tutorSayisi = 0;
 
   function reset() {
     stopTimer();
+    oturum = VERI_MODU ? V.newSession(crypto) : null;
     state = {
       screen: 'profile',
       profile: { level: null, role: null, goal: null },
@@ -93,16 +101,42 @@
     const d = decision();
     state.picks[d.id] = letter;
     state.timedOut[d.id] = timedOut;
+    if (oturum) {
+      V.addDecision(oturum, {
+        sahneNo: state.idx + 1,
+        level: state.profile.level,
+        goal: state.profile.goal,
+        topic: d.topic,
+        secim: letter,
+        sureDoldu: timedOut,
+        sureSn: (performance.now() - kararBasladi) / 1000,
+        tutorSayisi,
+      });
+    }
     go('result');
   }
 
   function next() {
     if (state.idx < S.decisions.length - 1) {
       state.idx += 1;
-      go('decision');
+      startDecision();
     } else {
+      if (oturum) toplanan.push(...oturum.rows);
       go('ending');
     }
+  }
+
+  function startDecision() {
+    kararBasladi = performance.now();
+    tutorSayisi = 0;
+    go('decision');
+  }
+
+  function downloadCsv() {
+    const url = URL.createObjectURL(new Blob([V.toCsv(toplanan)], { type: 'text/csv;charset=utf-8' }));
+    const a = el('a', { href: url, download: 'oturumlar-indirilen.csv' });
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
   // ---------- ekranlar ----------
@@ -148,7 +182,7 @@
       el('div', { class: 'card scene', cy: 'scene-text' },
         el('p', {}, i.text),
         el('p', { class: 'role-line', cy: 'role-line' }, i.roleLine[state.profile.role])),
-      el('button', { class: 'btn', cy: 'next', onclick: () => go('decision') }, 'Başla'),
+      el('button', { class: 'btn', cy: 'next', onclick: startDecision }, 'Başla'),
     );
   }
 
@@ -213,6 +247,11 @@
             el('span', {}, `${d.tag.split(' · ')[1]}: ${d.choices[state.picks[d.id]].label}`,
               state.timedOut[d.id] ? ' (süre doldu)' : ''))))),
       el('button', { class: 'btn', cy: 'restart', onclick: reset }, 'Baştan oyna'),
+      VERI_MODU && el('div', { class: 'card', cy: 'veri-paneli' },
+        el('span', { class: 'label' }, 'Veri toplama'),
+        el('p', { class: 'sub', style: 'margin:0' },
+          `${toplanan.length / S.decisions.length} oturum bu sekmede bekliyor. Ad, e-posta ya da cihaz kimliği yok; sayfayı yenilersen silinir.`),
+        el('button', { class: 'linkbtn', cy: 'veri-indir', onclick: downloadCsv }, 'CSV indir')),
     );
   }
 
@@ -254,6 +293,7 @@
     const t = state.tutor;
     const d = decision();
     t.history.push({ role: 'user', text });
+    tutorSayisi += 1;
     t.busy = true;
     render();
     const key = getKey();
