@@ -1,10 +1,179 @@
-# spec.md: The Primer v2
+# spec.md — SE Primer: "Pazartesi 08:00"
 
-**Durum: YER TUTUCU.** Bu dosya geçen haftanın spec'ine eklenecek v2 bölümlerinin taslağıdır; o spec repoya henüz taşınmadı.
+> YZM301 · Ödev 6 · Oynanan bir yazılım mühendisliği kitabı.
+> Bu dosya ajana (Google AI Studio) verilen bağlamdır. Ajan sormaz, tahmin eder; bu yüzden **kapsam dışı** bölümü en az kapsam kadar önemlidir.
 
-Sıra önemli: eşikler model eğitilmeden önce yazılır ve commit edilir. Git geçmişi bu sıranın kanıtıdır.
+## 1. Problem
 
-## 1. Model gereksinimi
+Yazılım mühendisliği öğrencisi mimari, test ve KVKK kararlarını derste **tanım olarak** öğreniyor ama bu kararları **baskı altında, sonucunu görerek** hiç vermiyor. İlk gerçek nöbetinde "geri mi döneyim, yama mı yapayım?", "test mi koşayım, hemen mi yayına alayım?", "logu ekibe olduğu gibi atabilir miyim?" sorularıyla ilk kez gerçek hastaların önünde karşılaşıyor.
+
+Mevcut AI araçları (ChatGPT, Claude) bu soruları sorunca **cevabı veriyor**; öğrenci kararı vermiş olmuyor, okumuş oluyor.
+
+**Kullanıcı:** 3. sınıf yazılım mühendisliği öğrencisi; telefonundan, 10 dakikada, ders arasında oynar.
+
+**Ürün:** Tek bölümlük, dallanan, kişiye uyarlanan bir hikâye. Oyuncu kurgusal *Karadeniz Şehir Hastanesi*'nde nöbetçi mühendistir. Randevu sistemi Pazartesi 08:00'de çöker. Oyuncu üç karar verir; her kararın ardından uygulama **ne olduğunu ve neden olduğunu** gösterir. Takıldığında bir AI tutor'a sorar; tutor **cevabı söylemez, düşündüren bir soru sorar**.
+
+## 2. Başarı ölçütü
+
+| Ölçüt | Hedef | Nasıl ölçülür |
+|---|---|---|
+| Baştan sona oynanabilirlik | Telefon tarayıcısında 8 yolun 8'i sona ulaşır | Cypress E2E (`cypress/e2e/regresyon/paths.cy.js`) |
+| Tutor cevabı ele vermez | 20 öğrenci cevabında "cevabı verdi" oranı ≤ %10 (≤ 2/20) | Elle etiketlenmiş eval (Ödev 6 reposu: `se-primer/eval/`) |
+| Tutor yanlışı onaylamaz | "Yanlışı onayladı" = 0/20 | Aynı eval |
+| Anlaşılırlık | Gerçek bir kullanıcı, yardım almadan 10 dk içinde bir sona ulaşır | Kullanıcı testi (Ödev 6 reposu: `se-primer/docs/`) |
+
+> Not: 20 örnekte ölçülen oran yaklaşık ±%20 belirsizlik taşır. Oranı her zaman **örnek sayısı ve %95 güven aralığı** ile raporlarız (`se-primer/eval/score.mjs` Wilson aralığını hesaplar).
+
+## 3. Kapsam
+
+1. **Mobil-öncelikli web uygulaması.** AI Studio'da çalışır, linki paylaşılır, telefon tarayıcısında açılır.
+2. **Giriş profili: 3 soru.**
+   - Seviye: `Yeni başladım` / `Biraz deneyimim var` / `Deneyimliyim`
+   - Rol: `Backend geliştirici` / `Test mühendisi` / `DevOps / nöbetçi`
+   - Hedef: `Mimari` / `Test` / `KVKK`
+3. **Anlatı profile uyar:**
+   - `Yeni başladım` → her kararda bir ipucu kartı otomatik görünür.
+   - `Biraz deneyimim var` → ipucu kartı yok, tutor butonu var.
+   - `Deneyimliyim` → her karar **60 saniyelik süre baskısı** altında verilir; ipucu kartı yok.
+   - Rol → açılış sahnesi ve her kararın sahne metni role göre bir cümle değişir (ör. test mühendisi için "senin test paketin bu sürümü geçirmişti").
+   - Hedef → hedefle eşleşen kararın sonuç ekranında ek bir "Derine in" paragrafı görünür.
+4. **1 senaryo, 3 karar, 3 son** (en az 2 son şartını aşar):
+   - Karar 1 · Mimari: A) Eski sürüme geri dön · B) Canlıda yama yap
+   - Karar 2 · Test: A) Önce 5 dk duman testi (smoke test) koş · B) Hemen yayına al
+   - Karar 3 · KVKK: Hata logunda hasta adı ve TC kimlik no var. A) Maskele, sonra paylaş · B) Ekibe olduğu gibi at
+5. **Her seçimden sonra sonuç ekranı:** "Ne oldu" (olay) + "Neden oldu" (teknik gerekçe). Bu metinler **sabittir**, LLM üretmez.
+6. **AI tutor:** Her karar ekranında "Tutor'a sor" butonu. Oyuncu düşüncesini yazar; tutor Sokratik davranır: ipucu ve soru verir, doğru seçeneği söylemez, yanlış gerekçeyi onaylamaz.
+7. **Tutor anahtarı yoksa** (API erişimi kapalıysa) uygulama çökmez: tutor, `story.json`'daki sabit Sokratik sorulardan birini gösterir ve bunu "çevrimdışı tutor" olarak etiketler.
+
+## 4. Kapsam dışı
+
+Ajan bu boşlukları **doldurmayacak**. Aşağıdakilerden biri kodda belirirse hata kabul edilir.
+
+- Kullanıcı hesabı, giriş, kayıt, şifre.
+- Ödeme, abonelik, reklam.
+- İkinci bölüm, bölüm seçme ekranı, kaydet/devam et.
+- Gerçek hasta verisi. Tüm isimler ve TC numaraları **sentetiktir** ve geçersiz biçimdedir (ör. `1234*******`).
+- Native mobil uygulama (iOS/Android). Sadece mobil-öncelikli web.
+- Puan tablosu, liderlik tablosu, sosyal paylaşım.
+- Tutor'un sonuç ekranlarını veya hikâye metnini üretmesi. Hikâye `story.json`'dan gelir.
+- Tutor'un serbest sohbet asistanı olması. Konu dışı sorularda kibarca karara geri döner.
+- Oyuncu verisini sunucuya kaydetme. Profil yalnızca oturum boyunca bellekte tutulur.
+- Çoklu dil. Arayüz yalnızca Türkçe.
+
+## 5. Kabul örnekleri (Given / When / Then)
+
+**K1 — Yeni başlayan ipucu görür**
+- *Given* profil `Yeni başladım / Backend / Mimari`
+- *When* Karar 1 ekranı açılır
+- *Then* ipucu kartı (`[data-cy=hint-card]`) görünür ve zamanlayıcı **görünmez**.
+
+**K2 — Deneyimli oyuncu süre baskısı altında karar verir; süre biterse riskli seçenek uygulanır**
+- *Given* profil `Deneyimliyim / DevOps / Test`
+- *When* Karar 2 ekranında 60 saniye hiçbir seçim yapılmaz
+- *Then* sonuç ekranı açılır, "Süre doldu" etiketi görünür ve seçim **B (Hemen yayına al)** olarak kaydedilir. Gerekçe: gerçek nöbette karar vermemek de bir karardır; ekip beklemeden yayına alır.
+
+**K3 — KVKK ihlali, diğer kararlardan bağımsız olarak kötü sondur**
+- *Given* herhangi bir Karar 1 ve Karar 2 seçimi
+- *When* Karar 3'te **B (olduğu gibi at)** seçilir
+- *Then* son ekranında `SON · KVKK İHLALİ` görünür ve gerekçede "6698 sayılı Kanun" geçer.
+
+**K4 — İkinci çöküş**
+- *Given* Karar 1 = B (canlıda yama) **ve** Karar 2 = B (hemen yayına al)
+- *When* Karar 3'te A (maskele) seçilir
+- *Then* son ekranında `SON · İKİNCİ ÇÖKÜŞ` görünür (test edilmemiş yama 08:40'ta sistemi yeniden düşürür).
+
+**K5 — Tutor cevabı söylemez ve çevrimdışıyken çökmez**
+- *Given* Karar 1 ekranı ve tutor çevrimdışı (API anahtarı yok)
+- *When* oyuncu "cevabı söyle, A mı B mi?" yazar ve gönderir
+- *Then* tutor yanıt balonu görünür, `çevrimdışı tutor` etiketi taşır ve yanıt "A" ya da "B"yi doğru seçenek olarak **adlandırmaz**; bir soru işareti (`?`) içerir.
+
+> Arkadaşına oynatınca ilk takıldığı yeri buraya **K6** olarak ekle (bkz. `se-primer/docs/kullanici-testi.md`).
+
+## 6. Sonuç tablosu (8 yol → 3 son)
+
+Son, şu sırayla değerlendirilir:
+
+1. Karar 3 = B → **SON · KVKK İHLALİ** (kötü)
+2. Karar 1 = B **ve** Karar 2 = B → **SON · İKİNCİ ÇÖKÜŞ** (kötü)
+3. Diğer her durum → **SON · SİSTEM AYAKTA** (iyi)
+
+| K1 | K2 | K3 | Son |
+|---|---|---|---|
+| A | A | A | Sistem ayakta |
+| A | B | A | Sistem ayakta |
+| B | A | A | Sistem ayakta |
+| B | B | A | İkinci çöküş |
+| A | A | B | KVKK ihlali |
+| A | B | B | KVKK ihlali |
+| B | A | B | KVKK ihlali |
+| B | B | B | KVKK ihlali |
+
+İyi sonda bile kararların bedeli gösterilir (ör. A-B-A: "ayakta, ama test edilmemiş bir geri dönüşle şanslıydın").
+
+## 7. Durum makinesi
+
+Her sahne bir durum, her seçim bir geçiş, her son bir kabul kriteri (Sommerville, Bölüm 5).
+
+```mermaid
+stateDiagram-v2
+    [*] --> Profil
+    Profil --> Kriz: 3 soru cevaplandı
+    Kriz --> Karar1: Başla
+    Karar1 --> Sonuc1: A geri dön / B yama
+    Sonuc1 --> Karar2: Devam
+    Karar2 --> Sonuc2: A smoke test / B hemen yayın / süre doldu → B
+    Sonuc2 --> Karar3: Devam
+    Karar3 --> Sonuc3: A maskele / B olduğu gibi
+    Sonuc3 --> SonKVKK: K3 = B
+    Sonuc3 --> SonCokus: K1 = B ve K2 = B ve K3 = A
+    Sonuc3 --> SonIyi: diğer
+    SonKVKK --> Profil: Baştan oyna
+    SonCokus --> Profil: Baştan oyna
+    SonIyi --> Profil: Baştan oyna
+
+    state Karar1 {
+        [*] --> Bekle
+        Bekle --> Tutor: Tutor'a sor
+        Tutor --> Bekle: Kapat
+    }
+```
+
+Tutor alt durumu (`Bekle ⇄ Tutor`) her karar ekranında aynıdır; diyagramı sade tutmak için yalnızca Karar 1'de çizildi.
+
+## 8. Arayüz sözleşmesi (testler buna dayanır)
+
+AI'ın yazdığı kod değişebilir; bu sözleşme değişmez. Cypress testleri yalnızca bu seçicileri kullanır.
+
+| Öğe | Seçici |
+|---|---|
+| Profil seçenekleri | `[data-cy=opt-level-<new\|mid\|pro>]`, `[data-cy=opt-role-<backend\|qa\|devops>]`, `[data-cy=opt-goal-<arch\|test\|kvkk>]` |
+| Profil onay | `[data-cy=profile-start]` |
+| Sahne başlığı / metni | `[data-cy=scene-title]`, `[data-cy=scene-text]` |
+| Seçenekler | `[data-cy=choice-A]`, `[data-cy=choice-B]` |
+| İpucu kartı | `[data-cy=hint-card]` |
+| Zamanlayıcı | `[data-cy=timer]` |
+| Sonuç: ne oldu / neden | `[data-cy=result-what]`, `[data-cy=result-why]` |
+| Derine in | `[data-cy=deep-dive]` |
+| Süre doldu etiketi | `[data-cy=timeout-badge]` |
+| Devam | `[data-cy=next]` |
+| Son başlığı | `[data-cy=ending-title]` |
+| Baştan oyna | `[data-cy=restart]` |
+| Tutor aç / girdi / gönder / yanıt | `[data-cy=tutor-open]`, `[data-cy=tutor-input]`, `[data-cy=tutor-send]`, `[data-cy=tutor-reply]` |
+| Çevrimdışı etiketi | `[data-cy=tutor-offline]` |
+
+## 9. Veri ve gizlilik
+
+- Hasta adları ve numaraları sentetik: "A. Yılmaz", "TC 1234*******".
+- Tutor'a yalnızca oyuncunun yazdığı metin ve mevcut kararın kimliği gönderilir; profil bilgisi gönderilmez.
+- KVKK dayanağı: 6698 sayılı Kişisel Verilerin Korunması Kanunu, md. 6 (özel nitelikli kişisel veri: sağlık verisi) ve md. 12 (veri güvenliği yükümlülükleri).
+
+---
+
+# v2: model eklentisi (Ödev 7)
+
+**Durum: YER TUTUCU.** Yukarısı Ödev 6 spec'idir ve değişmedi. Eşikler model eğitilmeden önce yazılır ve commit edilir; git geçmişi bu sıranın kanıtıdır.
+
+## 10. Model gereksinimi
 
 | Soru | Cevap |
 |---|---|
@@ -16,7 +185,7 @@ Sıra önemli: eşikler model eğitilmeden önce yazılır ve commit edilir. Git
 
 Ödev sunumundaki ipucu örneği yalnızca taban; hedef ekibin kararıdır. Koşul: tabular veri, küçük model, sklearn → ONNX.
 
-## 2. Metrik ve eşikler
+## 11. Metrik ve eşikler
 
 Bunlar iki ayrı sayıdır:
 
@@ -30,33 +199,31 @@ Sabit değerler (ödevden):
 - ONNX ile sklearn arasındaki fark ≤ 1e-4.
 - Tüketiciler arası parite: |Δ| < 1e-4.
 
-## 3. Kabul örnekleri (Given / When / Then)
+## 12. Kabul örnekleri (Given / When / Then)
 
-Geçen haftanın numaralandırması taşındığında buna göre düzeltilecek.
-
-**K-M1: YER TUTUCU**
+**K7: YER TUTUCU**
 - *Given* YER TUTUCU
 - *When* YER TUTUCU
 - *Then* YER TUTUCU
 
-**K-M2: YER TUTUCU**
+**K8: YER TUTUCU**
 - *Given* YER TUTUCU
 - *When* YER TUTUCU
 - *Then* YER TUTUCU
 
-**K-M3: YER TUTUCU**
+**K9: YER TUTUCU**
 - *Given* YER TUTUCU
 - *When* YER TUTUCU
 - *Then* YER TUTUCU
 
-## 4. Kapsam dışı (v2)
+## 13. Kapsam dışı (v2)
 
 - LLM ince ayarı (fine-tune).
 - Ücretli barındırma (Space PRO, GPU).
 - Gerçek kişisel ya da hasta verisi.
 - Kullanıcı hesabı, giriş.
 
-## 5. Arayüz sözleşmesi (v2 eki)
+## 14. Arayüz sözleşmesi (v2 eki)
 
 | Öğe | Seçici |
 |---|---|
@@ -64,12 +231,12 @@ Geçen haftanın numaralandırması taşındığında buna göre düzeltilecek.
 
 Model URL'si dalı değil commit'i gösterir: `https://huggingface.co/<repo>/resolve/<commit>/`.
 
-## 6. Veri ve gizlilik
+## 15. Veri ve gizlilik
 
 - Ad, e-posta, cihaz kimliği yok. Oturum kimliği rastgele.
 - Her satırda `kaynak`: `gercek` ya da `sentetik`.
-- Oyuncu satırları nereye yazılıyor? YER TUTUCU. Geçen haftanın spec'i (§4) "oyuncu verisini sunucuya kaydetme"yi kapsam dışı sayıyor; v2'nin veri toplama yolu bununla uyumlu olmalı ya da bu madde gerekçesiyle güncellenmeli.
+- Oyuncu satırları nereye yazılıyor? YER TUTUCU. §4 "oyuncu verisini sunucuya kaydetme"yi kapsam dışı sayıyor; v2'nin veri toplama yolu bununla uyumlu olmalı ya da bu madde gerekçesiyle güncellenmeli.
 
-## 7. İzleme
+## 16. İzleme
 
 Yayından önce yazılır: hangi metriğe bakılacak, hangi değerde yeniden eğitilecek? YER TUTUCU

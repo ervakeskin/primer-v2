@@ -1,0 +1,134 @@
+/* Token'lar DESIGN.md ile birebir. */
+:root {
+  --bg: #F6F7FB; --surface: #FFFFFF; --ink: #13233A; --ink-soft: #4A5A70;
+  --brand: #1D3A6E; --alert: #F07A1A; --ok: #1F8A5B; --line: #DCE2EC;
+  --on-brand: #FFFFFF;
+  --radius: 16px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0E1A2B; --surface: #16263D; --ink: #E8EEF7; --ink-soft: #A9B7CB;
+    --brand: #8FB3FF; --alert: #FF9A47; --ok: #4CC38A; --line: #2A3D59;
+    --on-brand: #0E1A2B;
+    color-scheme: dark;
+  }
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--bg); color: var(--ink);
+  font: 16px/24px Inter, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+#app {
+  max-width: 480px; margin: 0 auto; min-height: 100dvh;
+  padding: 20px 16px calc(96px + env(safe-area-inset-bottom));
+}
+
+h1, h2 { font-family: 'Patrick Hand', 'Comic Sans MS', cursive; font-weight: 400; color: var(--brand); margin: 0 0 8px; }
+h1 { font-size: 40px; line-height: 44px; }
+h2 { font-size: 28px; line-height: 32px; }
+p { margin: 0 0 12px; }
+
+.tag {
+  font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--alert); margin-bottom: 6px; display: flex; justify-content: space-between; gap: 8px;
+}
+.sub { color: var(--ink-soft); }
+.card {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 16px; margin: 12px 0;
+}
+.scene { font-size: 17px; line-height: 26px; }
+.role-line { color: var(--ink-soft); font-style: italic; margin-top: 8px; margin-bottom: 0; }
+
+.progress { display: flex; gap: 6px; margin-bottom: 16px; }
+.progress i { width: 28px; height: 6px; border-radius: 3px; background: var(--line); }
+.progress i.on { background: var(--brand); }
+
+.q { margin: 20px 0 8px; font-weight: 600; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  min-height: 44px; padding: 10px 14px; border-radius: 22px; border: 1.5px solid var(--line);
+  background: var(--surface); color: var(--ink); font: inherit; cursor: pointer;
+}
+.chip[aria-pressed="true"] { border-color: var(--brand); background: var(--brand); color: var(--on-brand); }
+
+.btn {
+  display: block; width: 100%; min-height: 52px; margin-top: 20px; border: 0; border-radius: var(--radius);
+  background: var(--brand); color: var(--on-brand); font: 600 17px/1 Inter, sans-serif; cursor: pointer;
+}
+.btn:disabled { opacity: .4; cursor: not-allowed; }
+.btn.ghost { background: transparent; color: var(--brand); border: 1.5px solid var(--brand); }
+
+.choice {
+  display: flex; align-items: center; gap: 14px; width: 100%; min-height: 72px; margin-top: 12px;
+  padding: 14px 16px; border-radius: var(--radius); border: 1.5px solid var(--line);
+  background: var(--surface); color: var(--ink); font: inherit; text-align: left; cursor: pointer;
+}
+.choice:active { border-color: var(--brand); }
+.choice b {
+  flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--brand); color: var(--on-brand); font-size: 17px;
+}
+
+.hint { border-left: 4px solid var(--brand); }
+.hint strong, .label { display: block; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); margin-bottom: 4px; }
+.what { border-left: 4px solid var(--ok); }
+.why { border-left: 4px solid var(--brand); }
+.deep { border-left: 4px solid var(--alert); }
+.badge {
+  display: inline-block; padding: 2px 10px; border-radius: 12px; background: var(--alert); color: #fff;
+  font-size: 12px; font-weight: 700; letter-spacing: .06em;
+}
+
+.timer { margin-bottom: 12px; }
+.timer .bar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.timer .bar i { display: block; height: 100%; background: var(--alert); transition: width 1s linear; }
+.timer span { font-size: 13px; color: var(--alert); font-weight: 600; }
+
+.ending-title { font-size: 34px; line-height: 38px; }
+.ending-title.ok { color: var(--ok); }
+.ending-title.alert { color: var(--alert); }
+.timeline { list-style: none; padding: 0; margin: 0; }
+.timeline li { padding: 8px 0; border-bottom: 1px solid var(--line); display: flex; gap: 12px; }
+.timeline li:last-child { border-bottom: 0; }
+.timeline time { font-weight: 700; color: var(--brand); flex: none; }
+
+.fab {
+  position: fixed; right: max(16px, calc(50% - 224px)); bottom: calc(20px + env(safe-area-inset-bottom));
+  min-width: 56px; height: 56px; padding: 0 18px; border-radius: 28px; border: 0;
+  background: var(--alert); color: #fff; font: 700 15px/1 Inter, sans-serif; cursor: pointer;
+  box-shadow: 0 6px 18px rgba(0,0,0,.2);
+}
+
+.sheet-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.35); }
+.sheet {
+  position: fixed; left: 0; right: 0; bottom: 0; max-width: 480px; margin: 0 auto; max-height: 70dvh;
+  background: var(--surface); border-radius: 20px 20px 0 0; padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
+  display: flex; flex-direction: column; animation: up .2s ease-out;
+}
+@keyframes up { from { transform: translateY(40px); opacity: 0; } }
+.sheet header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.sheet header button { border: 0; background: none; color: var(--ink-soft); font-size: 24px; min-width: 44px; min-height: 44px; cursor: pointer; }
+.msgs { overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 8px; padding: 4px 0 12px; }
+.msg { padding: 10px 12px; border-radius: 14px; max-width: 88%; white-space: pre-wrap; }
+.msg.user { align-self: flex-end; background: var(--brand); color: var(--on-brand); }
+.msg.model { align-self: flex-start; background: var(--bg); border: 1px solid var(--line); }
+.msg small { display: block; color: var(--ink-soft); font-size: 11px; margin-top: 4px; }
+.composer { display: flex; gap: 8px; }
+.composer input {
+  flex: 1; min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1.5px solid var(--line);
+  background: var(--bg); color: var(--ink); font: inherit;
+}
+.composer button { min-width: 72px; border: 0; border-radius: 12px; background: var(--brand); color: var(--on-brand); font: 600 15px Inter, sans-serif; cursor: pointer; }
+
+.foot { margin-top: 28px; font-size: 13px; color: var(--ink-soft); text-align: center; }
+.linkbtn { border: 0; background: none; color: var(--brand); font: inherit; text-decoration: underline; cursor: pointer; min-height: 44px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet { animation: none; }
+  .timer .bar i { transition: none; }
+}

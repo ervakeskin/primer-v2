@@ -1,0 +1,16 @@
+{
+  "name": "primer-v2",
+  "version": "2.0.0",
+  "private": true,
+  "description": "YZM301 Ödev 7: The Primer v2. SE Primer uygulamasına küçük bir model eklentisi.",
+  "scripts": {
+    "start": "node scripts/serve.mjs 5173",
+    "test": "node scripts/test.mjs",
+    "cy:run": "cypress run --spec \"cypress/e2e/regresyon/*.cy.js\" --config video=false",
+    "cy:demo": "cypress run --browser edge --spec cypress/e2e/demo.cy.js",
+    "cy:open": "cypress open"
+  },
+  "devDependencies": {
+    "cypress": "15.21.1"
+  }
+}
