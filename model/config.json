@@ -1,0 +1,15 @@
+{
+  "_durum": "YER TUTUCU: train.py bu dosyanın üzerine yazacak",
+  "title": null,
+  "description": null,
+  "target": null,
+  "classes": [],
+  "class_labels": {},
+  "features": [],
+  "metrics": {},
+  "acceptance_threshold": null,
+  "decision_threshold": null,
+  "seed": null,
+  "sklearn_version": null,
+  "python_version": null
+}
