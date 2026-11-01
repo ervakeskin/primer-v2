@@ -1,15 +1,59 @@
 {
-  "_durum": "YER TUTUCU: train.py bu dosyanın üzerine yazacak",
-  "title": null,
-  "description": null,
-  "target": null,
-  "classes": [],
-  "class_labels": {},
-  "features": [],
-  "metrics": {},
-  "acceptance_threshold": null,
-  "decision_threshold": null,
-  "seed": null,
-  "sklearn_version": null,
-  "python_version": null
+  "title": "The Primer v2: riskli seçim",
+  "description": "Küçük lojistik regresyon. Yalnızca bu eğitim oyunu içindir; kişileri değerlendirmek için kullanılmaz.",
+  "target": "riskli_secim",
+  "classes": [
+    "0",
+    "1"
+  ],
+  "class_labels": {
+    "0": "riskli seçim değil",
+    "1": "riskli seçim"
+  },
+  "features": [
+    {
+      "name": "sahne_no",
+      "label": "Kararın sırası",
+      "example": 1.0
+    },
+    {
+      "name": "seviye",
+      "label": "Seviye (0, 1, 2)",
+      "example": 1.0
+    },
+    {
+      "name": "hedef_eslesiyor",
+      "label": "Hedef bu kararla eşleşiyor mu",
+      "example": 0.0
+    },
+    {
+      "name": "onceki_karar_suresi_sn",
+      "label": "Önceki kararın süresi (sn)",
+      "example": 0.0
+    },
+    {
+      "name": "onceki_riskli_sayisi",
+      "label": "Önceki B seçimi sayısı",
+      "example": 0.0
+    },
+    {
+      "name": "onceki_tutor_sayisi",
+      "label": "Önceki tutor mesajı sayısı",
+      "example": 0.0
+    }
+  ],
+  "metrics": {
+    "auc_ortalama": 0.5574,
+    "auc_std": 0.1214,
+    "accuracy_ortalama": 0.7657,
+    "oturum": 60,
+    "gercek_oturum": 0,
+    "satir": 171,
+    "riskli_orani": 0.2281
+  },
+  "acceptance_threshold": 0.6,
+  "decision_threshold": 0.5,
+  "seed": 13,
+  "sklearn_version": "1.9.1",
+  "python_version": "3.12"
 }

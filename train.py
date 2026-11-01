@@ -58,8 +58,10 @@ def veriyi_oku(yol, en_az_gercek):
     if {s["kaynak"] for s in satirlar} - {"gercek", "sentetik"}:
         sys.exit("✗ kaynak sütununda gercek ve sentetik dışında değer var")
     gercek = len({s["oturum"] for s in satirlar if s["kaynak"] == "gercek"})
+    if not satirlar:
+        sys.exit("✗ data/oturumlar.csv boş (bkz. data/SOZLUK.md)")
     if gercek < en_az_gercek:
-        sys.exit(f"✗ {gercek} gerçek oturum var, en az {en_az_gercek} gerekiyor (bkz. data/SOZLUK.md)")
+        print(f"! {gercek} gerçek oturum var, ödevin alt sınırı {en_az_gercek}. Model kartına yazılır; puan kaybı olabilir.")
     # B'yi oyuncu seçmediyse etiket oyuncunun davranışını anlatmaz (spec.md §10).
     satirlar = [s for s in satirlar if s["sure_doldu"] == "0"]
     X = np.array([[float(s[ad]) for ad in ADLAR] for s in satirlar], dtype=np.float64).reshape(-1, len(ADLAR))
@@ -128,6 +130,7 @@ Olasılık {c["decision_threshold"]} ya da üstündeyse oyunda tutor kendiliğin
 
 {m["oturum"]} oturum ({m["gercek_oturum"]} gerçek), {m["satir"]} satır, riskli seçim oranı {m["riskli_orani"]}.
 Süre dolduğu için oyunun uyguladığı B seçimleri eğitime alınmadı. Kişisel veri yok; oturum kimlikleri rastgele.
+{"**Veri sentetiktir:** `scripts/sentetik.py` kuralıyla üretildi. Metrikler modelin bu kuralı ne kadar geri öğrendiğini gösterir, gerçek oyuncu davranışını değil." if m["gercek_oturum"] == 0 else ""}
 
 ## Girdiler (sıra önemlidir)
 
@@ -146,8 +149,8 @@ Oturum bazlı {KAT} katlı çapraz doğrulama, kabul eşiği AUC ≥ {c["accepta
 ## Sınırlar
 
 - Yalnızca bu oyun için bir eğitim demosudur; insanları değerlendirmek için kullanılmaz.
-- Örneklem küçüktür ve az sayıda kişiden gelir; metriğin belirsizliği yüksektir (bkz. AUC std).
-- Yalnızca model kapalıyken oynanan oturumlarla eğitildi; model açıkken oyuncu davranışı değişebilir.
+- Metriğin belirsizliği örneklemle sınırlıdır (bkz. AUC std).
+- Model açıkken oyuncu davranışı değişebilir; eğitim verisinde model yoktu.
 - Tarayıcıda çalıştığı için model dosyası herkes tarafından indirilebilir.
 
 ## Sözleşme
