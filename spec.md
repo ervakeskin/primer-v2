@@ -171,7 +171,7 @@ AI'ın yazdığı kod değişebilir; bu sözleşme değişmez. Cypress testleri 
 
 # v2: model eklentisi (Ödev 7)
 
-**Durum: YER TUTUCU.** Yukarısı Ödev 6 spec'idir ve değişmedi. Eşikler model eğitilmeden önce yazılır ve commit edilir; git geçmişi bu sıranın kanıtıdır.
+Yukarısı Ödev 6 spec'idir. Eşikler model eğitilmeden ve veri toplanmadan önce yazıldı; git geçmişi bu sıranın kanıtıdır.
 
 ## 10. Model gereksinimi
 
@@ -197,8 +197,15 @@ Bunlar iki ayrı sayıdır:
 
 | Eşik | Ne yapar | Değer | Neden bu değer |
 |---|---|---|---|
-| Kabul eşiği | Altında kalan sürüm yayınlanmaz; `train.py` hata verip durur | YER TUTUCU (metrik ve değer) | YER TUTUCU |
-| Karar eşiği | Olasılık bunu geçerse oyun davranışı değişir | YER TUTUCU | YER TUTUCU |
+| Kabul eşiği | Altında kalan sürüm yayınlanmaz; `train.py` hata verip durur | Oturum bazlı 5 katlı çapraz doğrulamada ortalama AUC ≥ 0,60 | 0,50 rastgele tahmindir; 0,60 "rastgeleden iyi" için mütevazı bir çıta. Yaklaşık 45 satırda tek test bölmesi şansa fazla bağlı olur |
+| Karar eşiği | Olasılık bunu geçerse oyun davranışı değişir | p ≥ 0,50 | Model "B seçmesi seçmemesinden olası" dediğinde devreye girer; oyuncuya açıklaması kolay |
+
+`train.py` bu değerleri aşağıdaki bloktan okur:
+
+```text
+kabul_auc: 0.60
+karar_esigi: 0.50
+```
 
 Sabit değerler (ödevden):
 
