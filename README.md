@@ -14,12 +14,12 @@ SE Primer, oynanan bir yazılım mühendisliği kitabı. v2'de tarayıcıda çal
 | GitHub repo | https://github.com/ervakeskin/primer-v2 |
 | Canlı uygulama | https://ervakeskin.github.io/primer-v2/ |
 | Hugging Face modeli | Henüz yayınlanmadı; model bu repoda: [model/](model/) |
-| Demo videosu | Henüz yok |
+| Demo videosu (75 sn) | https://ervakeskin.github.io/primer-v2/demo/demo.mp4 |
 
 ## Bilinen eksikler
 
 - **Gerçek oyuncu verisi yok.** 400 oturumun tamamı sentetik. Metrikler modelin üretici kuralı ne kadar öğrendiğini gösterir, gerçek oyuncuları değil.
-- Hugging Face yayını ve demo videosu yok.
+- Hugging Face yayını yok.
 - Bonus (sunucu tüketicisi) yapılmadı.
 
 ## Puanlama → repodaki kanıt
