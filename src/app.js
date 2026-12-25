@@ -4,6 +4,7 @@
   const S = window.STORY;
   const T = window.TUTOR;
   const V = window.VERI;
+  const M = window.MODEL;
   const app = document.getElementById('app');
   const KEY_STORE = 'primer.geminiKey';
   const VERI_MODU = new URLSearchParams(location.search).get('veri') === '1';
@@ -15,6 +16,9 @@
   let oturum = null;
   let kararBasladi = 0;
   let tutorSayisi = 0;
+  const SEVIYE = { new: 0, mid: 1, pro: 2 };
+  // Tahmin bundan geç gelirse ekran oyuncunun önünde değişmesin; v1 davranışı sürer.
+  const GEC_KALMA_MS = 3000;
 
   function reset() {
     stopTimer();
@@ -27,6 +31,8 @@
       timedOut: {},
       remaining: S.timerSeconds,
       tutor: { open: false, history: [], busy: false, turn: 0 },
+      gecmis: { sure: 0, riskli: 0, tutor: 0 },
+      model: null,
     };
     render();
   }
@@ -101,6 +107,10 @@
     const d = decision();
     state.picks[d.id] = letter;
     state.timedOut[d.id] = timedOut;
+    const sureSn = (performance.now() - kararBasladi) / 1000;
+    state.gecmis.sure = Math.round(sureSn * 10) / 10;
+    state.gecmis.riskli += letter === 'B' ? 1 : 0;
+    state.gecmis.tutor += tutorSayisi;
     if (oturum) {
       V.addDecision(oturum, {
         sahneNo: state.idx + 1,
@@ -109,7 +119,7 @@
         topic: d.topic,
         secim: letter,
         sureDoldu: timedOut,
-        sureSn: (performance.now() - kararBasladi) / 1000,
+        sureSn,
         tutorSayisi,
       });
     }
@@ -129,7 +139,37 @@
   function startDecision() {
     kararBasladi = performance.now();
     tutorSayisi = 0;
+    state.model = null;
     go('decision');
+    // Veri toplarken model kapalı: kararı oyuncunun davranışını değiştirir (spec.md §15).
+    if (!VERI_MODU) modeleSor();
+  }
+
+  // Girdiler karardan önce bilinen değerler; sıra config.features'tan gelir (spec.md §10).
+  async function modeleSor() {
+    const s = state;
+    const idx = s.idx;
+    const basladi = kararBasladi;
+    const sonuc = await M.tahmin({
+      sahne_no: idx + 1,
+      seviye: SEVIYE[s.profile.level],
+      hedef_eslesiyor: s.profile.goal === decision().topic ? 1 : 0,
+      onceki_karar_suresi_sn: s.gecmis.sure,
+      onceki_riskli_sayisi: s.gecmis.riskli,
+      onceki_tutor_sayisi: s.gecmis.tutor,
+    });
+    if (!sonuc || state !== s || s.screen !== 'decision' || s.idx !== idx) return;
+    if (performance.now() - basladi > GEC_KALMA_MS) return;
+    s.model = sonuc;
+    const alan = app.querySelector('[data-cy=p]');
+    if (alan) alan.textContent = sonuc.p.toFixed(6);
+    if (!sonuc.riskli || s.tutor.open) return;
+    // K7 ve K9: süre baskısı kalkar, tutor kendiliğinden bir soru sorar; doğru seçeneği söylemez.
+    stopTimer();
+    s.tutor.open = true;
+    s.tutor.otomatik = true;
+    s.tutor.history.push({ role: 'model', text: T.offlineReply(decision(), 0), otomatik: true });
+    render();
   }
 
   function downloadCsv() {
@@ -191,7 +231,7 @@
     const lvl = state.profile.level;
     return el('section', {},
       progress(),
-      lvl === 'pro' && el('div', { class: 'timer', cy: 'timer', role: 'timer' },
+      lvl === 'pro' && !(state.model && state.model.riskli) && el('div', { class: 'timer', cy: 'timer', role: 'timer' },
         el('div', { class: 'tag' }, el('span', {}, 'SÜRE'), el('span', { cy: 'timer-text' }, `${state.remaining} sn`)),
         el('div', { class: 'bar' }, el('i', { style: `width:${(state.remaining / S.timerSeconds) * 100}%` }))),
       el('div', { class: 'tag' }, el('span', {}, d.tag), el('span', {}, d.time)),
@@ -204,6 +244,8 @@
         el('b', {}, k), el('span', {}, d.choices[k].label))),
       el('button', { class: 'fab', cy: 'tutor-open', 'aria-label': 'Tutor\'a sor', onclick: openTutor }, 'Tutor\'a sor'),
       state.tutor.open && tutorSheet(),
+      el('div', { class: 'foot' }, 'Model · riskli seçim olasılığı: ',
+        el('code', { cy: 'p' }, state.model ? state.model.p.toFixed(6) : '–')),
     );
   }
 
@@ -257,7 +299,7 @@
 
   // ---------- tutor ----------
 
-  function openTutor() { state.tutor.open = true; render(); focusTutor(); }
+  function openTutor() { state.tutor.open = true; state.tutor.otomatik = false; render(); focusTutor(); }
   function closeTutor() { state.tutor.open = false; render(); }
   function focusTutor() { const i = app.querySelector('[data-cy=tutor-input]'); if (i) i.focus(); }
 
@@ -270,9 +312,10 @@
       if (!text || t.busy) return;
       askTutor(text);
     };
+    // Modelin açtığı tutor akışın içinde durur; seçenekleri örtmez, kararı oyuncu verir.
     return el('div', {},
-      el('div', { class: 'sheet-backdrop', onclick: closeTutor }),
-      el('div', { class: 'sheet', role: 'dialog', 'aria-label': 'Tutor', cy: 'tutor-sheet' },
+      !t.otomatik && el('div', { class: 'sheet-backdrop', onclick: closeTutor }),
+      el('div', { class: t.otomatik ? 'sheet otomatik' : 'sheet', role: 'dialog', 'aria-label': 'Tutor', cy: 'tutor-sheet' },
         el('header', {},
           el('strong', {}, 'Tutor'),
           el('button', { cy: 'tutor-close', 'aria-label': 'Kapat', onclick: closeTutor }, '×')),
@@ -300,7 +343,7 @@
     let reply;
     if (key) {
       try {
-        const history = t.history.map(({ role, text }) => ({ role, text }));
+        const history = t.history.filter((m) => !m.otomatik).map(({ role, text }) => ({ role, text }));
         reply = { role: 'model', text: await T.askGemini({ apiKey: key, decision: d, history }) };
       } catch (err) {
         console.warn('Tutor:', err);
@@ -333,5 +376,19 @@
     if (state.screen === 'decision' && state.profile.level === 'pro' && !wasDecision) startTimer();
   }
 
-  reset();
+  // Parite testi: ?girdi={...} verilen girdiyi modele sorar ve olasılığı [data-cy=p]'ye yazar.
+  async function pariteEkrani(girdi) {
+    const alan = el('code', { cy: 'p' }, '…');
+    app.replaceChildren(el('section', {}, el('h2', {}, 'Model çıktısı'), alan));
+    const sonuc = await M.tahmin(girdi);
+    alan.textContent = sonuc ? sonuc.p.toFixed(6) : 'model yok';
+  }
+
+  const girdi = new URLSearchParams(location.search).get('girdi');
+  if (girdi) {
+    pariteEkrani(JSON.parse(girdi));
+  } else {
+    if (!VERI_MODU) M.yukle();
+    reset();
+  }
 })();

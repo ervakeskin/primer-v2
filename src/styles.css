@@ -132,3 +132,6 @@ p { margin: 0 0 12px; }
   .sheet { animation: none; }
   .timer .bar i { transition: none; }
 }
+
+/* Modelin kendiliğinden açtığı tutor: seçeneklerin altında, sayfa akışında. */
+.sheet.otomatik { position: static; animation: none; max-height: none; margin-top: 16px; }

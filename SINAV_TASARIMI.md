@@ -1,19 +1,25 @@
 # Sınav tasarımı: özgün vize sorusu
 
-**Durum: YER TUTUCU.** En fazla 1 sayfa. Soru ekip tarafından yazılacak.
+Fikir: Sınav ilk cevaba göre dallanır. Herkes aynı senaryoyla başlar; ikinci soru, verdiğin kararın sonucunu savunmanı ister. Ezber ilk soruyu geçirir, ikincisini geçirmez.
 
-Not: Bu teslim ödev sunumundaki puan tablosunda yok; kapsamı ve puanı hocayla ya da ödev metniyle netleştirilmeli.
+## Soru (tek sayfa, 40 dakika)
 
-Biçim için örnek: `YZM301_Kisa_Sinav_Teardown_Sozlesme_Dogrulama.docx` (seçenek bankası, soru başına doğru cevap sayısı, "banka dışı" satırı, yanlışın doğruyu götürdüğü puanlama).
+Bir hastanenin randevu sistemindeki "gelmeme riski" hesabı Python'dan tarayıcıya taşındı. Ekip 300 girdide iki sürümü karşılaştırdı: 297 girdide fark 10⁻⁶'nın altında, 3 girdide 0,02. Bu 3 girdinin hepsinde hasta yaşı boş.
 
-## Soru
+**1 (30 puan).** Yayınlar mısın? Evet ya da hayır de ve tek bir gerekçe yaz.
 
-YER TUTUCU
+**2 (40 puan).** Yalnızca kendi dalını cevapla:
+- *Evet dediysen:* Toleransı kaç yazdın ve bu sayıyı testi görmeden önce mi seçerdin? 3 hastaya ne olduğunu anlat.
+- *Hayır dediysen:* Hangi sürümün doğru olduğunu nereden biliyorsun? Python sürümü de yanlış olabilir mi?
 
-## Cevap anahtarı ve gerekçe
+**3 (30 puan).** 300 girdinin 300'ü de eşleşseydi hesabın *doğru* olduğu kanıtlanmış olur muydu? Bir karşı örnek ver.
 
-YER TUTUCU
+## Beklenen kavramlar
 
-## Ölçtüğü kavram
+| Soru | Kavram | Çeldirici |
+|---|---|---|
+| 1 | Hata toleransı, sınır değer | "%99 başarı yeterli": üç hata rastgele değil, tek bir nedenden |
+| 2 | Test kâhini, eşiğin önceden yazılması | "Python referans, demek ki doğru": kâhin eski davranışı gösterir, doğruyu değil |
+| 3 | Doğrulama ve geçerleme farkı, karakterizasyon testi | "Hepsi eşleşti, doğru": iki sürüm aynı hatayı paylaşabilir |
 
-YER TUTUCU
+Puan, seçilen dala değil gerekçeye verilir.

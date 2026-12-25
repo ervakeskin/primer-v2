@@ -43,13 +43,14 @@
     }
   ],
   "metrics": {
-    "auc_ortalama": 0.5574,
-    "auc_std": 0.1214,
-    "accuracy_ortalama": 0.7657,
-    "oturum": 60,
+    "auc_ortalama": 0.6689,
+    "auc_std": 0.0267,
+    "accuracy_ortalama": 0.7812,
+    "oturum": 400,
     "gercek_oturum": 0,
-    "satir": 171,
-    "riskli_orani": 0.2281
+    "satir": 1161,
+    "riskli_orani": 0.2214,
+    "onnx_sklearn_maks_fark": 8.52e-08
   },
   "acceptance_threshold": 0.6,
   "decision_threshold": 0.5,

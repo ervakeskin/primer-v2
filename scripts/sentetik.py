@@ -9,7 +9,7 @@ import random
 from pathlib import Path
 
 TOHUM = 13
-OTURUM = 60
+OTURUM = 400
 SUTUNLAR = ["oturum", "sahne_no", "seviye", "hedef_eslesiyor", "onceki_karar_suresi_sn",
             "onceki_riskli_sayisi", "onceki_tutor_sayisi", "sure_doldu", "riskli_secim", "kaynak"]
 CIKTI = Path(__file__).resolve().parent.parent / "data" / "oturumlar.csv"

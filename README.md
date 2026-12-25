@@ -1,71 +1,59 @@
 # The Primer v2
 
-> YZM301 · Ödev 7 · Hikâyene küçük bir model ekle: eğit, yayınla, her yerde aynı sonucu kanıtla.
-> Teslim: 6 Kasım 2026, 23:59 · Form: https://forms.gle/pr9QVEfLJuaFiXw39
+> YZM301 · Ödev 7 · Hikâyene küçük bir model ekle.
 
-**Durum:** Ödev 6 uygulaması ve E2E testleri taşındı, veri kaydı eklendi (`?veri=1`; toplam 27 test). Model hedefi: riskli seçim. Model eğitilmedi, gerçek veri toplanmadı, hiçbir şey yayınlanmadı. Kalan işleri görmek için:
+SE Primer, oynanan bir yazılım mühendisliği kitabı. v2'de tarayıcıda çalışan küçük bir model, oyuncunun bir sonraki kararda riskli seçeneği seçme olasılığını tahmin ediyor. Olasılık yüksekse süre baskısı kalkıyor ve tutor kendiliğinden bir soru soruyor.
 
-```bash
-git grep -n "YER TUTUCU"
-```
-
-| Ekip | YER TUTUCU: ad soyad, numara |
+| Öğrenci | Erva Nur Keskin · 241478010 |
 |---|---|
 
-## Linkler (forma girecek dört link)
+## Linkler
 
 | Teslim | Link |
 |---|---|
-| GitHub repo | YER TUTUCU |
-| HF model (commit'li URL) | YER TUTUCU |
-| AI Studio uygulama | YER TUTUCU |
-| Demo videosu (60-90 sn) | YER TUTUCU |
+| GitHub repo | https://github.com/ervakeskin/primer-v2 |
+| Canlı uygulama | https://ervakeskin.github.io/primer-v2/ |
+| Hugging Face modeli | Henüz yayınlanmadı; model bu repoda: [model/](model/) |
+| Demo videosu | Henüz yok |
+
+## Bilinen eksikler
+
+- **Gerçek oyuncu verisi yok.** 400 oturumun tamamı sentetik. Metrikler modelin üretici kuralı ne kadar öğrendiğini gösterir, gerçek oyuncuları değil.
+- Hugging Face yayını ve demo videosu yok.
+- Bonus (sunucu tüketicisi) yapılmadı.
 
 ## Puanlama → repodaki kanıt
 
-| Ölçüt | Kanıt | Puan | Durum |
-|---|---|---|---|
-| Spec ve kabul örnekleri | [spec.md](spec.md) | 10 | YER TUTUCU |
-| Veri | [data/oturumlar.csv](data/oturumlar.csv), [data/SOZLUK.md](data/SOZLUK.md) | 10 | YER TUTUCU |
-| Eğitim ve eval kapısı | [train.py](train.py) | 15 | YER TUTUCU |
-| Artefakt ve model kartı | [model/](model/) | 10 | YER TUTUCU |
-| Yayın | HF reposu, [RELEASE.md](RELEASE.md) | 15 | YER TUTUCU |
-| Uygulamada çıkarım | [src/](src/) (model henüz bağlı değil) | 15 | YER TUTUCU |
-| Parite ve E2E testleri | [tests/](tests/), [cypress/](cypress/) | 15 | YER TUTUCU |
-| Demo ve README | Video, bu dosya | 10 | YER TUTUCU |
-| Bonus: sunucu tüketicisi | Yok | +10 | Karar verilmedi |
+| Ölçüt | Kanıt |
+|---|---|
+| Spec ve kabul örnekleri | [spec.md](spec.md) §10-16; eşik ilk eğitimden önceki commit'te |
+| Veri | [data/oturumlar.csv](data/oturumlar.csv), [data/SOZLUK.md](data/SOZLUK.md) |
+| Eğitim ve eval kapısı | [train.py](train.py): AUC 0,6689 ≥ 0,60; altında kalırsa durur |
+| Artefakt ve model kartı | [model/](model/) |
+| Yayın planı, ödünleşim matrisi | [RELEASE.md](RELEASE.md) |
+| Uygulamada çıkarım | [src/model.js](src/model.js), [src/app.js](src/app.js) |
+| Parite ve regresyon testleri | [tests/parite.py](tests/parite.py), [cypress/e2e/](cypress/e2e/) |
+| Sınav tasarımı | [SINAV_TASARIMI.md](SINAV_TASARIMI.md) |
 
-[SINAV_TASARIMI.md](SINAV_TASARIMI.md) puan tablosunda yer almıyor; kapsamı için dosyanın başına bakın.
-
-## Kurulum (en fazla 3 komut)
+## Kurulum
 
 ```bash
 npm ci
-npm start
 npm test
+pip install -r requirements.txt && python train.py && python tests/parite.py --kontrol
 ```
 
-YER TUTUCU: Python tarafı (`train.py`, `tests/parite.py`) yazılınca toplam 3 komuta indirilecek.
+Oynamak için: `npm start`, sonra http://localhost:5173
 
-## Repo yapısı
+## Sentetik veri
 
-```
-index.html, src/     Ödev 6 uygulaması (story.js, tutor.js, app.js)
-spec.md              Ödev 6 spec'i + §10-16: model gereksinimi, eşikler, 3 yeni kabul örneği (eğitimden önce)
-data/oturumlar.csv   oturum verisi; kaynak sütunu gercek | sentetik
-data/SOZLUK.md       her sütun ne demek
-train.py             tek komut: eğit, ölç, eşik altında dur, model/ üret
-model/               model.onnx + config.json + README.md (model kartı)
-RELEASE.md           v2.0: ne değişti, geri alma, yayın stratejisi, ödünleşim matrisi
-tests/parite.py      Python kâhini: parite.json'daki beklenen olasılıkları üretir
-tests/parite.json    5 referans girdi ve beklenen olasılık
-cypress/             parite testi ve geçen haftanın E2E regresyonu
-SINAV_TASARIMI.md    özgün vize sorusu (en fazla 1 sayfa)
-```
+`python scripts/sentetik.py`: tohum 13, 400 oturum. Riskli seçimin log-odds'u sahne, seviye, önceki riskli seçim, acele, tutor kullanımı ve hedef eşleşmesinin toplamı; sonuç Bernoulli çekilişi. Kuralın kendisi dosyada. İlk deneme 60 oturumdu ve kapıdan geçmedi; nedeni [RELEASE.md](RELEASE.md)'de.
 
-## Hangi araç hangi adımda kullanıldı, ne elle düzeltildi
+## Yapay zekâ kullanımı
 
-YER TUTUCU: ödev bitince 3-5 madde. İskelet Claude Code ile açıldı; hedef, eşikler ve veri kararları ekibe bırakıldı.
+- Kodu, testleri, belgeleri ve sınav sorusu taslağını Claude Code yazdı.
+- Sentetik veri ve model eğitimi Claude Code ile çalıştırıldı.
+- Oyundaki tutor, anahtar girilirse Gemini ile çalışır; anahtarsız modda hazır sorular sorar.
 
 ## Kaynakça
 

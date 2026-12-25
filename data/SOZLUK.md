@@ -1,6 +1,6 @@
 # Veri sözlüğü: data/oturumlar.csv
 
-**Durum:** CSV'de şimdilik yalnızca başlık satırı var; gerçek oturum henüz toplanmadı.
+**Durum:** 400 oturumun tamamı sentetik; gerçek oturum henüz toplanmadı.
 
 Her karar bir satır. Satırları `src/veri.js` yazar.
 
@@ -38,4 +38,4 @@ node scripts/veri-birlestir.mjs indirilen1.csv indirilen2.csv
 
 ## Sentetik veri (kullanılırsa)
 
-Kural ve tohum: YER TUTUCU
+Kural `scripts/sentetik.py` içinde, tohum 13, 400 oturum.

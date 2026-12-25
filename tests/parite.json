@@ -1,6 +1,61 @@
 {
-  "_durum": "YER TUTUCU: tests/parite.py model üretildikten sonra doldurur",
   "model_commit": null,
-  "tolerans": 1e-4,
-  "girdiler": []
+  "tolerans": 0.0001,
+  "girdiler": [
+    {
+      "girdi": {
+        "sahne_no": 1,
+        "seviye": 0,
+        "hedef_eslesiyor": 1,
+        "onceki_karar_suresi_sn": 0,
+        "onceki_riskli_sayisi": 0,
+        "onceki_tutor_sayisi": 0
+      },
+      "p": 0.203917
+    },
+    {
+      "girdi": {
+        "sahne_no": 2,
+        "seviye": 1,
+        "hedef_eslesiyor": 0,
+        "onceki_karar_suresi_sn": 12.5,
+        "onceki_riskli_sayisi": 1,
+        "onceki_tutor_sayisi": 0
+      },
+      "p": 0.401793
+    },
+    {
+      "girdi": {
+        "sahne_no": 2,
+        "seviye": 2,
+        "hedef_eslesiyor": 1,
+        "onceki_karar_suresi_sn": 59,
+        "onceki_riskli_sayisi": 0,
+        "onceki_tutor_sayisi": 3
+      },
+      "p": 0.060831
+    },
+    {
+      "girdi": {
+        "sahne_no": 3,
+        "seviye": 0,
+        "hedef_eslesiyor": 0,
+        "onceki_karar_suresi_sn": 41.5,
+        "onceki_riskli_sayisi": 2,
+        "onceki_tutor_sayisi": 1
+      },
+      "p": 0.351031
+    },
+    {
+      "girdi": {
+        "sahne_no": 3,
+        "seviye": 2,
+        "hedef_eslesiyor": 1,
+        "onceki_karar_suresi_sn": 3.2,
+        "onceki_riskli_sayisi": 2,
+        "onceki_tutor_sayisi": 0
+      },
+      "p": 0.521101
+    }
+  ]
 }

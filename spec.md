@@ -254,4 +254,7 @@ Model URL'si dalı değil commit'i gösterir: `https://huggingface.co/<repo>/res
 
 ## 16. İzleme
 
-Yayından önce yazılır: hangi metriğe bakılacak, hangi değerde yeniden eğitilecek? YER TUTUCU
+Yayından önce yazılır: hangi metriğe bakılacak, hangi değerde yeniden eğitilecek?
+
+- Kaynak: `?veri=1` ile toplanan gerçek oturumlar. Uygulama kendiliğinden veri göndermez.
+- Metrik: gerçek oturumlarda AUC. 15 gerçek oturum toplanınca ilk kez ölçülür; 0,60'ın altındaysa model gerçek veriyle yeniden eğitilir.

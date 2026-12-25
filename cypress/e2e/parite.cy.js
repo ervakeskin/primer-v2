@@ -1,5 +1,14 @@
-// YER TUTUCU: uygulama ve model gelene kadar test bilerek atlanıyor (geçti sayılmaz).
-// Beklenen: tests/parite.json'daki her girdi uygulamaya verilir, [data-cy=p] okunur, |Δ| < 1e-4.
+// Diferansiyel test: uygulama (onnxruntime-web) ile Python kâhini (tests/parite.py) aynı olasılığı verir.
 describe('Parite: uygulama ve Python kâhini aynı olasılığı verir', () => {
-  it.skip('5 referans girdide |Δ| < 1e-4', () => {});
+  it('5 referans girdide |Δ| < 1e-4', () => {
+    cy.readFile('tests/parite.json').then(({ tolerans, girdiler }) => {
+      expect(girdiler).to.have.length(5);
+      girdiler.forEach(({ girdi, p }) => {
+        cy.visit(`/?girdi=${encodeURIComponent(JSON.stringify(girdi))}`);
+        cy.get('[data-cy=p]', { timeout: 20000 }).should(($p) => {
+          expect(Math.abs(Number($p.text()) - p)).to.be.lessThan(tolerans);
+        });
+      });
+    });
+  });
 });
